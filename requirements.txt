@@ -1,4 +1,3 @@
 numpy
 pillow
-lovely-grad
-git+https://github.com/tinygrad/tinygrad.git
+git+https://github.com/plagache/tinygrad.git

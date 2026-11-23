@@ -1,4 +1,4 @@
-from tinygrad.tensor import Tensor
+from tinygrad import Tensor, nn, Context
 from tinygrad.nn.state import get_parameters
 from tinygrad.nn.optim import Adam
 
@@ -14,3 +14,12 @@ optim = Adam([model.l1, model.l2], lr=0.001)
 
 print(get_parameters(model))
 print([model.l1, model.l2])
+
+x, y = Tensor.rand(4, 1, 28, 28), Tensor([2,4,3,7])
+
+with Context(TRAINING=1):
+  for i in range(10):
+    optim.zero_grad()
+    loss = model(x).sparse_categorical_crossentropy(y).backward()
+    optim.step()
+    print(i, loss.item())

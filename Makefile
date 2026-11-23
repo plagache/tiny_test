@@ -1,37 +1,31 @@
-PYTHON_VERSION = 3.12
-VENV = .venv
-BIN = ${VENV}/bin
+#------------------------------------------------#
+#   VARIABLES                                    #
+#------------------------------------------------#
+PYTHON_VERSION	?= 3.12
+VENV			?= .venv
+REQUIREMENTS	?= requirements.txt
+
+BIN   = ${VENV}/bin
 PYTHON = ${BIN}/python
 ACTIVATE = ${BIN}/activate
 
-EXAMPLES = examples
-
-# PROGRAM = matrix.py
-# PROGRAM = mnist.py
-# PROGRAM = kernel.py
-PROGRAM = efficientnet.py
-
-# ARGUMENTS =
-
-setup: venv pip_upgrade install
+#------------------------------------------------#
+#   SETUP                                        #
+#------------------------------------------------#
+setup: venv install
 
 venv:
-	uv venv --python ${PYTHON_VERSION} ${VENV} --seed
+	uv venv --python ${PYTHON_VERSION} ${VENV}
 	ln -sf ${ACTIVATE} activate
 
-pip_upgrade:
-	uv pip install --upgrade pip
+install: requirements
 
-install: \
-	requirements \
-	# module \
-#
-requirements: requirements.txt
-	uv pip install -r requirements.txt --upgrade
+requirements: ${REQUIREMENTS}
+	uv pip install -r ${REQUIREMENTS}
 
-module: setup.py
-	uv pip install -e . --upgrade
-
+#------------------------------------------------#
+#   INFO                                         #
+#------------------------------------------------#
 list:
 	uv pip list
 
@@ -41,35 +35,45 @@ version:
 size:
 	du -hd 0
 	du -hd 0 ${VENV}
+	wc -l minimal.py examples/*
 
-run:
-	${PYTHON} ${EXAMPLES}/${PROGRAM} \
-	# ${ARGUMENTS}
+#------------------------------------------------#
+#   RECIPES                                      #
+#------------------------------------------------#
+mini:
+	uv run minimal.py
 
-mnist:
-	${PYTHON} ${EXAMPLES}/mnist.py
-	# BEAM=2 ${PYTHON} ${EXAMPLES}/mnist.py
-	# CLANG=1 ${PYTHON} ${EXAMPLES}/mnist.py
-	# DEBUG=5 NOOPT=1 ${PYTHON} ${EXAMPLES}/kernel.py
-
+efficientnet:
+	uv run examples/efficientnet.py
 
 kernel:
-	VIZ=1 NOOPT=1 ${PYTHON} ${EXAMPLES}/kernel.py
-	# VIZ=1 ${PYTHON} ${EXAMPLES}/kernel.py
-	# DEBUG=4 NOOPT=1 ${PYTHON} ${EXAMPLES}/kernel.py
-	# DEBUG=4 CPU=1 ${PYTHON} ${EXAMPLES}/kernel.py
-	# DEBUG=4 ${PYTHON} ${EXAMPLES}/kernel.py
+	uv run examples/kernel.py
 
-tiny:
-	${PYTHON} ${EXAMPLES}/test.py
+matrix:
+	uv run examples/matrix.py
+
+mlp:
+	uv run examples/mlp.py
+
+mnist:
+	uv run examples/mnist.py
+
+resnet:
+	uv run examples/resnet.py
+
+test:
+	uv run examples/test.py
 
 clean:
+	rm -rf __pycache__ .pytest_cache .mypy_cache .ruff_cache
 
 fclean: clean
 	rm -rf ${VENV}
 	rm -rf activate
 
-re: fclean setup run
+re: fclean setup mini
 
-.SILENT:
-.PHONY: setup venv pip_upgrade install module requirements list version run clean fclean re
+#------------------------------------------------#
+#   SPEC                                         #
+#------------------------------------------------#
+.PHONY: setup venv install requirements list version size mini efficientnet kernel matrix mlp mnist resnet test clean fclean re
