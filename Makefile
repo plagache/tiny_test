@@ -46,11 +46,8 @@ mini:
 efficientnet:
 	uv run examples/efficientnet.py
 
-kernel:
-	uv run examples/kernel.py
-
-matrix:
-	uv run examples/matrix.py
+flops:
+	uv run examples/flops.py
 
 mlp:
 	uv run examples/mlp.py
